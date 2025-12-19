@@ -3,6 +3,12 @@
     <div class="table-selector-card">
       <h1>🍽️ 選擇桌號</h1>
       <p class="subtitle">請點選您的桌號開始點餐</p>
+      <div class="info-box">
+        <strong>💡 桌號功能說明：</strong>
+        <p>• 每個桌號獨立記錄點餐內容</p>
+        <p>• 方便餐廳管理各桌訂單</p>
+        <p>• 點餐後可在右側查看桌號及訂單</p>
+      </div>
       
       <div class="table-grid">
         <button 
@@ -71,6 +77,29 @@ function selectTable(tableNumber) {
   font-weight: 800;
   color: #FF6B35;
   text-align: center;
+}
+
+.info-box {
+  background: white;
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin: 20px 0;
+  border-left: 4px solid #FFB800;
+  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.1);
+}
+
+.info-box strong {
+  color: #FF6B35;
+  font-size: 15px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.info-box p {
+  margin: 4px 0;
+  color: #5D4E37;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .subtitle {

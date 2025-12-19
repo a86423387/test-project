@@ -74,7 +74,11 @@ const categories = computed(() => {
   
   const result = [{ id: '全部', name: '全部', icon: '🍴' }]
   catSet.forEach(cat => {
-    result.push({ id: cat, name: cat, icon: cat.charAt(0) })
+    // 提取 emoji 和文字，例如 "☕ 咖啡" -> icon: "☕", name: "咖啡"
+    const match = cat.match(/([\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}])/u)
+    const icon = match ? match[0] : '🍽️'
+    const name = cat.replace(/([\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}])/gu, '').trim()
+    result.push({ id: cat, name: name || cat, icon: icon })
   })
   return result
 })

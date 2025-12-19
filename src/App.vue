@@ -3,11 +3,13 @@ import { ref, provide } from 'vue'
 import Login from './components/Login.vue'
 import MenuView from './components/MenuView.vue'
 import AdminView from './components/AdminView.vue'
+import AdminLayout from './components/AdminLayout.vue'
 import useAuth from './composables/useAuth'
 
 const { isLoggedIn } = useAuth()
 const activeTab = ref('menu')
 const showLogin = ref(false)
+const isBackendMode = ref(false)
 
 const menuItems = ref([
   { id: 1, name: '美式咖啡', desc: '淺焙手沖風味', price: 3.5, category: '☕ 咖啡', image: '' },
@@ -44,11 +46,20 @@ function onLoginCancel() {
 
 function onLogout() {
   activeTab.value = 'menu'
+  isBackendMode.value = false
+}
+
+function enterBackendMode() {
+  isBackendMode.value = true
 }
 </script>
 
 <template>
-  <div class="app">
+  <!-- 後台管理系統 -->
+  <AdminLayout v-if="isLoggedIn && isBackendMode" @exit="isBackendMode = false" />
+
+  <!-- 原始點餐系統 -->
+  <div v-else class="app">
     <header class="header">
       <h1>🍽️ POS 點餐系統</h1>
       <nav class="nav">
@@ -63,6 +74,13 @@ function onLogout() {
           @click="switchTab('admin')"
         >
           {{ isLoggedIn ? '管理' : '管理 🔒' }}
+        </button>
+        <button 
+          v-if="isLoggedIn"
+          class="nav-btn backend"
+          @click="enterBackendMode"
+        >
+          🖥️ 進入後台
         </button>
       </nav>
     </header>
@@ -126,15 +144,14 @@ body {
   color: white;
   border-radius: 12px;
   font-weight: 700;
-  font-size: 14px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
+  font-size: 15px;
 }
 
 .nav-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.3);
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.6);
 }
 
 .nav-btn.active {
@@ -142,6 +159,18 @@ body {
   color: #FF6B35;
   border-color: white;
   box-shadow: 0 4px 12px rgba(255, 255, 255, 0.4);
+}
+
+.nav-btn.backend {
+  background: linear-gradient(135deg, #1A2332 0%, #3498DB 100%);
+  border-color: rgba(52, 152, 219, 0.6);
+  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+}
+
+.nav-btn.backend:hover {
+  background: linear-gradient(135deg, #2C3E50 0%, #5DADE2 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(52, 152, 219, 0.4);
 }
 
 .main {
