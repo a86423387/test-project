@@ -11,7 +11,9 @@
         :alt="dish.name" 
         class="dish-image"
       />
-      <div v-else class="dish-no-image">無圖片</div>
+      <div v-else class="dish-no-image">
+        <div class="logo">🍽️</div>
+      </div>
       
       <!-- 人氣標籤 -->
       <span v-if="dish.popular && !dish.soldOut" class="badge popular-badge">
@@ -109,9 +111,11 @@ defineEmits(['click'])
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #D4A574;
-  font-weight: 600;
-  font-size: 14px;
+}
+
+.logo {
+  font-size: 64px;
+  opacity: 0.6;
 }
 
 .badge {

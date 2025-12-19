@@ -67,11 +67,16 @@ const currentOrderItems = computed(() => tableOrder.orderItems.value || [])
 const currentTableNumber = computed(() => tableOrder.currentTable.value)
 
 const categories = computed(() => {
-  const cats = new Set(['全部'])
+  const catSet = new Set()
   items.value.forEach(item => {
-    if (item.category) cats.add(item.category)
+    if (item.category) catSet.add(item.category)
   })
-  return Array.from(cats)
+  
+  const result = [{ id: '全部', name: '全部', icon: '🍴' }]
+  catSet.forEach(cat => {
+    result.push({ id: cat, name: cat, icon: cat.charAt(0) })
+  })
+  return result
 })
 
 const filteredItems = computed(() => {

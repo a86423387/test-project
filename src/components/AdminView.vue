@@ -53,7 +53,7 @@
         <div v-for="item in items" :key="item.id" class="list-item">
           <div class="item-img">
             <img v-if="item.image" :src="item.image" :alt="item.name" />
-            <div v-else class="no-img">無圖</div>
+            <div v-else class="no-img">🍽️</div>
           </div>
           <div class="item-info">
             <div class="item-name">{{ item.name }}</div>
@@ -63,7 +63,12 @@
               <span class="item-price">${{ item.price.toFixed(2) }}</span>
             </div>
           </div>
-          <button class="btn-delete" @click="deleteItem(item.id)">刪除</button>
+          <div class="item-actions">
+            <button class="btn-upload" @click="triggerImageUpload(item.id)">
+              {{ item.image ? '更換圖片' : '上傳圖片' }}
+            </button>
+            <button class="btn-delete" @click="deleteItem(item.id)">刪除</button>
+          </div>
         </div>
       </div>
     </div>
@@ -82,6 +87,8 @@ const newItem = ref({ name: '', desc: '', price: '', category: '', imageFile: nu
 const uploading = ref(false)
 const previewImage = ref('')
 const fileInput = ref(null)
+const editingItemId = ref(null)
+const editImageFile = ref(null)
 
 function handleFileChange(e) {
   const f = e.target.files && e.target.files[0]
@@ -148,6 +155,29 @@ function deleteItem(id) {
     const idx = items.value.findIndex(i => i.id === id)
     if (idx >= 0) items.value.splice(idx, 1)
   }
+}
+
+function handleEditImageChange(e, itemId) {
+  const f = e.target.files && e.target.files[0]
+  if (!f) return
+  
+  const reader = new FileReader()
+  reader.onload = () => {
+    const item = items.value.find(i => i.id === itemId)
+    if (item) {
+      item.image = reader.result
+    }
+  }
+  reader.readAsDataURL(f)
+}
+
+function triggerImageUpload(itemId) {
+  editingItemId.value = itemId
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = 'image/*'
+  input.onchange = (e) => handleEditImageChange(e, itemId)
+  input.click()
 }
 
 function handleLogout() {
@@ -382,13 +412,11 @@ function handleLogout() {
 .no-img {
   width: 100%;
   height: 100%;
-  background: #f1f5f9;
+  background: linear-gradient(135deg, #FFE4D6 0%, #FFF8F0 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #cbd5e1;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 24px;
 }
 
 .item-info {
@@ -423,6 +451,29 @@ function handleLogout() {
   font-weight: 700;
   color: #667eea;
   font-size: 16px;
+}
+
+.item-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-upload {
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #FFB800 0%, #FF6B35 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-upload:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
 }
 
 .btn-delete {

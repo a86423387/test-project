@@ -15,7 +15,7 @@
         <div v-if="error" class="error">{{ error }}</div>
         <button type="submit" class="login-btn">登入</button>
         <button type="button" class="cancel-btn" @click="emit('cancel')">返回菜單</button>
-        <div class="hint">提示：帳號 admin / 密碼 admin123</div>
+        <div class="hint">提示：帳號 admin / 密碼 12345678</div>
       </form>
     </div>
   </div>

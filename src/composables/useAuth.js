@@ -8,7 +8,7 @@ export default function useAuth() {
 
   function login(username, password) {
     // Simple demo auth - in production use real API
-    if (username === 'admin' && password === 'admin123') {
+    if (username === 'admin' && password === '12345678') {
       currentUser.value = { username: 'admin', role: 'admin' }
       return true
     }
