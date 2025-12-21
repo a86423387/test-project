@@ -1,14 +1,14 @@
 <script setup>
 import { ref, provide } from 'vue'
-import Login from './components/Login.vue'
+import LoginView from './components/LoginView.vue'
+import ForgotPassword from './components/ForgotPassword.vue'
 import MenuView from './components/MenuView.vue'
-import AdminView from './components/AdminView.vue'
 import AdminLayout from './components/AdminLayout.vue'
 import useAuth from './composables/useAuth'
 
 const { isLoggedIn } = useAuth()
-const activeTab = ref('menu')
-const showLogin = ref(false)
+const showLoginView = ref(false)
+const showForgotPassword = ref(false)
 const isBackendMode = ref(false)
 
 const menuItems = ref([
@@ -26,71 +26,68 @@ const menuItems = ref([
 
 provide('menuItems', menuItems)
 
-function switchTab(tab) {
-  if (tab === 'admin' && !isLoggedIn.value) {
-    showLogin.value = true
+function enterBackendMode() {
+  if (!isLoggedIn.value) {
+    showLoginView.value = true
     return
   }
-  activeTab.value = tab
+  isBackendMode.value = true
 }
 
-function onLoginSuccess() {
-  showLogin.value = false
-  activeTab.value = 'admin'
+function onLoginViewSuccess() {
+  showLoginView.value = false
+  isBackendMode.value = true
 }
 
-function onLoginCancel() {
-  showLogin.value = false
-  activeTab.value = 'menu'
+function onForgotPassword() {
+  showLoginView.value = false
+  showForgotPassword.value = true
+}
+
+function onBackToLogin() {
+  showForgotPassword.value = false
+  showLoginView.value = true
+}
+
+function onBackToMenu() {
+  showLoginView.value = false
+  showForgotPassword.value = false
 }
 
 function onLogout() {
-  activeTab.value = 'menu'
   isBackendMode.value = false
-}
-
-function enterBackendMode() {
-  isBackendMode.value = true
 }
 </script>
 
 <template>
   <!-- 後台管理系統 -->
-  <AdminLayout v-if="isLoggedIn && isBackendMode" @exit="isBackendMode = false" />
+  <AdminLayout v-if="isLoggedIn && isBackendMode" @exit="onLogout" />
+  
+  <!-- 忘記密碼頁面 -->
+  <ForgotPassword v-else-if="showForgotPassword" @back="onBackToLogin" />
+  
+  <!-- 高質感登入頁面 -->
+  <LoginView 
+    v-else-if="showLoginView" 
+    @success="onLoginViewSuccess"
+    @forgot-password="onForgotPassword"
+    @back="onBackToMenu"
+  />
 
-  <!-- 原始點餐系統 -->
+  <!-- 前台點餐系統 -->
   <div v-else class="app">
     <header class="header">
       <h1>🍽️ POS 點餐系統</h1>
       <nav class="nav">
-        <button 
-          :class="['nav-btn', { active: activeTab === 'menu' }]" 
-          @click="switchTab('menu')"
-        >
-          菜單
-        </button>
-        <button 
-          :class="['nav-btn', { active: activeTab === 'admin' }]" 
-          @click="switchTab('admin')"
-        >
-          {{ isLoggedIn ? '管理' : '管理 🔒' }}
-        </button>
-        <button 
-          v-if="isLoggedIn"
-          class="nav-btn backend"
-          @click="enterBackendMode"
-        >
-          🖥️ 進入後台
+        <button class="nav-btn backend" @click="enterBackendMode">
+          🖥️ {{ isLoggedIn ? '進入後台' : '後台登入' }}
         </button>
       </nav>
     </header>
 
     <main class="main">
-      <MenuView v-if="activeTab === 'menu'" />
-      <AdminView v-else-if="activeTab === 'admin' && isLoggedIn" @logout="onLogout" />
+      <MenuView />
     </main>
-
-    <Login v-if="showLogin" @success="onLoginSuccess" @cancel="onLoginCancel" />
   </div>
 </template>
 
