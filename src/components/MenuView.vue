@@ -186,7 +186,7 @@ async function submitOrder() {
 }
 
 .sidebar {
-  width: 30%;
+  width: 15%;
   height: 100vh;
   overflow-y: auto;
   position: sticky;
@@ -194,7 +194,7 @@ async function submitOrder() {
 }
 
 .dishes-section {
-  width: 45%;
+  width: 60%;
   padding: 24px;
   overflow-y: auto;
 }
